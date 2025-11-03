@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/our_collection.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="collection-hero">
+  <div class="container hero-inner">
+    <h1>Our Collection</h1>
+    <p class="lead">Explore a curated selection of books across genres. Search, filter, and discover your next read.</p>
+
+    <form method="get" class="search-form">
+        <input 
+  type="search" 
+  name="q" 
+  placeholder="Search by title, author, or ISBN" 
+  value="{{ request.args.get('q','') }}"
+  class="w-full md:w-auto px-4 py-2 border-2 border-black bg-white border-gray-400 focus:border-blue-500
+    rounded-lg focus:outline-none transition duration-150">
+
+
+      <button  type="submit">Search</button>
+    </form>
+  </div>
+</section>
+
+<section class="collection-grid container">
+  {% if books %}
+  <div class="grid">
+    {% for book in books %}
+    <article class="card">
+      <div class="thumb">
+        <img src="{{ url_for('static', filename='img/img1.jpg') }}" alt="{{ book.title }}">
+      </div>
+      <div class="card-body">
+        <h3 class="title">{{ book.title }}</h3>
+        <p class="meta">{{ book.author or 'Unknown Author' }} • ISBN: {{ book.isbn or 'N/A' }}</p>
+        <p class="copies">Copies: {{ book.copies }} • Available: {{ book.available }}</p>
+        <div class="actions">
+          <a class="btn" href="{{ url_for('update_book', id=book.id) }}">Edit</a>
+          <form action="{{ url_for('delete_book', id=book.id) }}" method="post" onsubmit="return confirm('Delete this book?');">
+            <button type="submit" class="btn btn-danger">Delete</button>
+          </form>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="no-results">No books found in the collection.</p>
+  {% endif %}
+</section>
+
+{% endblock %}
+
